@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head"></head>
+<body>
+    <h3>Manage Categories</h3>
+    <form th:action="@{/admin/category/add}" method="post" class="row g-3 mb-4">
+        <div class="col-md-6">
+            <input type="text" name="name" class="form-control" placeholder="New Category" required>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-success">Add Category</button>
+        </div>
+    </form>
+
+    <table class="table">
+        <thead><tr><th>ID</th><th>Name</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr th:each="category : ${categories}">
+                <td th:text="${category.id}"></td>
+                <td th:text="${category.name}"></td>
+                <td>
+                    <a th:href="@{'/admin/category/delete/' + ${category.id}}" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Books - Online Book Store</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+          integrity="sha384-Meco/DdywMZ5tkUuDBdP7K2bEFOShxFe3RQYtsH/kx3oRdvPVHHYFQ6MzV0zZpHg"
+          crossorigin="anonymous">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #e3f2fd, #fce4ec);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .book-card {
+            background-color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            height: 100%;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-text {
+            font-size: 1rem;
+            color: #555;
+        }
+
+        .add-to-cart-btn {
+            margin-top: 15px;
+        }
+
+        h2 {
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #343a40;
+        }
+
+        .form-control {
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <h2 class="text-center">📚 Browse Books</h2>
+
+    <!-- Filter by Category -->
+    <form method="get" action="/books" class="mb-4">
+        <div class="form-row align-items-center justify-content-center">
+            <div class="col-md-4">
+                <label class="sr-only" for="category">Filter by Category:</label>
+                <select name="category" id="category" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category}"
+                            th:text="${category}"
+                            th:selected="${selectedCategory == category}">
+                    </option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    <!-- Book List -->
+    <div class="row" th:if="${#lists.isEmpty(books)}">
+        <div class="col text-center">
+            <p class="text-muted">No books available.</p>
+        </div>
+    </div>
+
+    <div class="row" th:if="${!#lists.isEmpty(books)}">
+        <div class="col-md-4 mb-4" th:each="book : ${books}">
+            <div class="book-card h-100">
+                <h5 class="card-title" th:text="${book.title}">Book Title</h5>
+                <p class="card-text"><strong>Author:</strong> <span th:text="${book.author}">Author Name</span></p>
+                <p class="card-text"><strong>Price:</strong> ₹<span th:text="${book.price}">100</span></p>
+                <form th:action="@{/cart/add}" method="post">
+                    <input type="hidden" name="bookId" th:value="${book.id}" />
+                    <button type="submit" class="btn btn-primary btn-sm add-to-cart-btn">Add to Cart</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ltrjvnR4/Jqn32jz0FN0Qe6I2Ih8IY6u4Qq80ajzT+M6xSfvf1ymTj77ax+L7Z9W"
+        crossorigin="anonymous"></script>
+
+</body>
+</html>
