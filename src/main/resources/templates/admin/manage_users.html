@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin - Users</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+    <style>
+        body{
+            background: linear-gradient(-45deg,#667eea,#764ba2,#6a11cb,#2575fc);
+            background-size:400% 400%;
+            animation: gradientMove 12s ease infinite;
+        }
+
+        @keyframes gradientMove{
+            0%{background-position:0% 50%}
+            50%{background-position:100% 50%}
+            100%{background-position:0% 50%}
+        }
+
+        .glass-card{
+            background:rgba(255,255,255,0.1);
+            backdrop-filter:blur(15px);
+            border-radius:20px;
+            padding:25px;
+            color:white;
+        }
+
+        .table{
+            color:white;
+        }
+
+        .table thead{
+            background:rgba(0,0,0,0.5);
+        }
+
+        .search-box{
+            max-width:250px;
+        }
+
+        .pagination button{
+            margin:4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark shadow">
+    <div class="container-fluid">
+        <a href="/admin/dashboard" class="navbar-brand fw-bold">⬅ Dashboard</a>
+        <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-white">Users List</h2>
+
+        <!-- Live Search -->
+        <input type="text" id="searchInput"
+               class="form-control search-box"
+               placeholder="Search users...">
+    </div>
+
+    <div class="glass-card">
+
+        <div class="table-responsive">
+            <table class="table table-bordered text-center" id="userTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}"></td>
+                        <td th:text="${user.fullName}"></td>
+                        <td th:text="${user.email}"></td>
+
+                        <!-- Role Badge -->
+                        <td>
+                            <span th:text="${user.role}"
+                                  th:classappend="
+                                  ${user.role=='ADMIN'} ? 'badge bg-danger' :
+                                  (${user.role=='USER'} ? 'badge bg-primary' :
+                                  'badge bg-secondary')">
+                            </span>
+                        </td>
+
+                        <td>
+                            <a th:href="@{'/admin/users/' + ${user.id}}"
+                               class="btn btn-info btn-sm">
+                               View
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="text-center mt-3" id="pagination"></div>
+
+    </div>
+</div>
+
+<script>
+
+    // ---------------- Live Search ----------------
+    document.getElementById("searchInput").addEventListener("keyup", function(){
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll("#userTable tbody tr");
+
+        rows.forEach(row=>{
+            let text = row.textContent.toLowerCase();
+            row.style.display = text.includes(filter) ? "" : "none";
+        });
+    });
+
+    // ---------------- Pagination ----------------
+    const rowsPerPage = 5;
+    const rows = document.querySelectorAll("#userTable tbody tr");
+    const pagination = document.getElementById("pagination");
+
+    function displayPage(page){
+        let start = (page-1)*rowsPerPage;
+        let end = start + rowsPerPage;
+
+        rows.forEach((row,index)=>{
+            row.style.display = (index>=start && index<end) ? "" : "none";
+        });
+    }
+
+    function setupPagination(){
+        let pageCount = Math.ceil(rows.length / rowsPerPage);
+        for(let i=1;i<=pageCount;i++){
+            let btn = document.createElement("button");
+            btn.innerText = i;
+            btn.classList.add("btn","btn-light");
+            btn.onclick = ()=>displayPage(i);
+            pagination.appendChild(btn);
+        }
+    }
+
+    setupPagination();
+    displayPage(1);
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

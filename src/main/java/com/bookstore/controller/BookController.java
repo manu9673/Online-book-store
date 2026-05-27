@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Controller
-@RequestMapping("/books")
+@RequestMapping("/books") // All URLs will start with /books
 public class BookController {
 
     @Autowired
@@ -21,7 +21,9 @@ public class BookController {
     @Autowired
     private CategoryService categoryService;
 
-    // Browse books with optional category filter
+    // ------------------------
+    // LIST BOOKS
+    // ------------------------
     @GetMapping
     public String listBooks(@RequestParam(value = "category", required = false) String category, Model model) {
         List<CategoryDto> categories = categoryService.getAllCategories();
@@ -36,62 +38,65 @@ public class BookController {
         model.addAttribute("categories", categories);
         model.addAttribute("books", books);
         model.addAttribute("selectedCategory", category != null ? category : "All");
-        return "book_list"; // this should be book_list.html
+        return "book_list"; // book_list.html template
     }
 
-    // Show form to add a new book
+    // ------------------------
+    // SHOW ADD BOOK FORM
+    // ------------------------
     @GetMapping("/add")
     public String showAddBookForm(Model model) {
         model.addAttribute("book", new BookDto());
         model.addAttribute("categories", categoryService.getAllCategories());
-        return "add-book"; // maps to add-book.html
+        return "add-book"; // add-book.html template
     }
 
-    // Handle form submit for adding book
+    // ------------------------
+    // HANDLE ADD BOOK FORM SUBMIT
+    // ------------------------
     @PostMapping("/add")
     public String addBook(@ModelAttribute("book") BookDto bookDto) {
         bookService.saveBook(bookDto);
         return "redirect:/books";
     }
 
-    // Show form to edit existing book
+    // ------------------------
+    // SHOW EDIT BOOK FORM
+    // ------------------------
     @GetMapping("/edit/{id}")
     public String showEditBookForm(@PathVariable Long id, Model model) {
         BookDto bookDto = bookService.getBookById(id);
         model.addAttribute("book", bookDto);
         model.addAttribute("categories", categoryService.getAllCategories());
-        return "edit-book"; // maps to edit-book.html
+        return "edit-book"; // edit-book.html template
     }
 
-    // Handle update submission
+    // ------------------------
+    // HANDLE EDIT BOOK SUBMIT
+    // ------------------------
     @PostMapping("/update/{id}")
     public String updateBook(@PathVariable Long id, @ModelAttribute("book") BookDto bookDto) {
         bookService.updateBook(id, bookDto);
         return "redirect:/books";
     }
 
-    // Delete a book by ID
+    // ------------------------
+    // DELETE BOOK
+    // ------------------------
     @GetMapping("/delete/{id}")
     public String deleteBook(@PathVariable Long id) {
         bookService.deleteBook(id);
         return "redirect:/books";
     }
 
-    // View details of a single book (optional enhancement)
+    // ------------------------
+    // VIEW SINGLE BOOK DETAILS
+    // ------------------------
     @GetMapping("/view/{id}")
     public String viewBook(@PathVariable Long id, Model model) {
         BookDto bookDto = bookService.getBookById(id);
         model.addAttribute("book", bookDto);
-        return "view-book"; // maps to view-book.html
+        return "view-book"; // view-book.html template
     }
-    
-    @GetMapping("/books/{id}")
-    public String viewBookDetails(@PathVariable Long id, Model model) {
-        BookDto book = bookService.getBookById(id); // Assuming service returns BookDto
-        model.addAttribute("book", book);
-        return "book-details"; // Thymeleaf template name
-    }
-    
-    
 
 }

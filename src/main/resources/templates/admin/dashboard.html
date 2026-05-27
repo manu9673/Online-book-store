@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+body{
+    font-family:'Inter',sans-serif;
+    margin:0;
+    padding:0;
+    background:url('https://images.unsplash.com/photo-1492724441997-5dc865305da7') no-repeat center center fixed;
+    background-size:cover;
+}
+
+/* Dark overlay for readability */
+body::before{
+    content:"";
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(15,23,42,0.85);
+    z-index:-1;
+}
+
+/* Sidebar */
+.sidebar{
+    width:250px;
+    height:100vh;
+    position:fixed;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    padding-top:25px;
+    color:white;
+}
+
+.sidebar h4{
+    text-align:center;
+    font-weight:700;
+    margin-bottom:40px;
+}
+
+.sidebar a{
+    display:block;
+    padding:14px 25px;
+    color:white;
+    text-decoration:none;
+    transition:0.3s;
+    font-weight:500;
+}
+
+.sidebar a:hover{
+    background:rgba(255,255,255,0.15);
+    padding-left:35px;
+}
+
+/* Content */
+.content{
+    margin-left:250px;
+    padding:40px;
+}
+
+/* Topbar */
+.topbar{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(25px);
+    padding:20px 30px;
+    border-radius:18px;
+    color:white;
+    margin-bottom:35px;
+}
+
+/* Stats Cards */
+.stat-card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(25px);
+    border-radius:20px;
+    padding:30px;
+    color:white;
+    transition:0.3s ease;
+    border:1px solid rgba(255,255,255,0.1);
+}
+
+.stat-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+
+.stat-number{
+    font-size:34px;
+    font-weight:700;
+}
+
+/* Section heading */
+.section-title{
+    color:white;
+    font-weight:600;
+    margin-bottom:20px;
+}
+
+/* Buttons */
+.btn-modern{
+    border-radius:30px;
+    padding:8px 18px;
+}
+
+/* Responsive */
+@media(max-width:992px){
+    .sidebar{width:70px}
+    .sidebar h4,.sidebar a span{display:none}
+    .content{margin-left:70px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h4>📚 Admin</h4>
+    <a th:href="@{/admin/dashboard}"><i class="fas fa-home"></i> <span> Dashboard</span></a>
+    <a th:href="@{/admin/books}"><i class="fas fa-book"></i> <span> Books</span></a>
+    <a th:href="@{/admin/categories}"><i class="fas fa-layer-group"></i> <span> Categories</span></a>
+    <a th:href="@{/admin/orders}"><i class="fas fa-box"></i> <span> Orders</span></a>
+    
+    <a th:href="@{/home}"><i class="fas fa-box"></i><span>User View</span></a>
+    
+    <form th:action="@{/logout}" method="post" style="margin:0;">
+        <button type="submit"
+                style="background:none;border:none;color:white;width:100%;text-align:left;padding:14px 25px;font-weight:500;">
+            <i class="fas fa-sign-out-alt"></i> <span> Logout</span>
+        </button>
+    </form>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+    <!-- Topbar -->
+    <div class="topbar d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">Admin Dashboard</h5>
+        <div>
+            Welcome, <strong th:text="${#authentication.name}">Admin</strong> |
+            <span id="liveClock"></span>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <h6 class="section-title">Overview</h6>
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-book fa-2x mb-3 text-info"></i>
+                <div id="booksCount" class="stat-number" th:text="${totalBooks}">0</div>
+                <div>Total Books</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-layer-group fa-2x mb-3 text-success"></i>
+                <div id="categoryCount" class="stat-number" th:text="${totalCategories}">0</div>
+                <div>Total Categories</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-box fa-2x mb-3 text-warning"></i>
+                <div id="orderCount" class="stat-number" th:text="${totalOrders}">0</div>
+                <div>Total Orders</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Actions Section -->
+    <h6 class="section-title">Quick Actions</h6>
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <h6>Manage Books</h6>
+                <p class="small text-light">Add, edit or remove books</p>
+                <a th:href="@{/admin/books}" class="btn btn-info btn-modern text-white">Go to Books</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <h6>Manage Categories</h6>
+                <p class="small text-light">Organize categories</p>
+                <a th:href="@{/admin/categories}" class="btn btn-success btn-modern">Go to Categories</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <h6>Manage Orders</h6>
+                <p class="small text-light">Track customer orders</p>
+                <a th:href="@{/admin/orders}" class="btn btn-warning btn-modern text-white">View Orders</a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+// Live clock
+function updateClock(){
+    document.getElementById("liveClock").innerText =
+        new Date().toLocaleTimeString();
+}
+setInterval(updateClock,1000);
+
+// Counter animation
+function animateValue(id,start,end,duration){
+    let range=end-start;
+    let current=start;
+    let increment=end>start?1:-1;
+    let stepTime=Math.abs(Math.floor(duration/range));
+    let obj=document.getElementById(id);
+    let timer=setInterval(function(){
+        current+=increment;
+        obj.innerText=current;
+        if(current==end){clearInterval(timer);}
+    },stepTime);
+}
+window.onload=function(){
+    animateValue("booksCount",0,parseInt(document.getElementById("booksCount").innerText),1500);
+    animateValue("categoryCount",0,parseInt(document.getElementById("categoryCount").innerText),1500);
+    animateValue("orderCount",0,parseInt(document.getElementById("orderCount").innerText),1500);
+};
+</script>
+
+</body>
+</html>

@@ -1,5 +1,4 @@
 package com.bookstore.entity;
-
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -80,3 +79,4 @@ public class User {
     
     
 }
+ 
